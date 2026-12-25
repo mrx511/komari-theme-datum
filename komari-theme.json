@@ -2,7 +2,7 @@
   "name": "Datum · 工程图纸",
   "short": "datum",
   "description": "Datum（基准）by mrx511：给 Komari / Lite 的工程图纸主题，拓扑总图、分区图、设备表与 Ping 多任务监测",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "author": "mrx511",
   "url": "https://github.com/mrx511/komari-theme-datum",
   "preview": "preview-datum.png",
@@ -27,6 +27,7 @@
       { "key": "stopEarth", "name": "停止地球旋转", "type": "switch", "default": false, "help": "开启后地球默认不自动旋转，用户仍可手动拖拽查看" },
       { "key": "hideEarth", "name": "隐藏地球", "type": "switch", "default": false, "help": "隐藏地球后仅显示总览卡片" },
       { "key": "visitorInfoEnabled", "name": "显示访客信息", "type": "switch", "default": true, "help": "显示底部访客 IP 条和左下角访客详情卡片" },
+      { "key": "ipQualityUrl", "name": "IP 质量聚合数据地址", "type": "string", "default": "https://tz.xzwnet.com/ipq/nodes.json", "help": "可选增强：节点详情 IP 质量页签的数据源，指向站长自建的脱敏聚合 JSON（按节点名索引）。默认是作者站点的聚合，装到自己站点请改成自己的地址；留空则不显示 IP 质量页签。数据不含真实 IP。" },
       { "key": "colorVisionMode", "name": "色觉辅助配色", "type": "select", "default": "标准", "options": "标准,色觉友好", "help": "色觉友好使用蓝、蓝绿、橙、朱红、紫红，并为图表和状态增加线型、纹理、文字或图标区分。" },
 
       { "name": "03 · 高级工具与隐私", "type": "title" },

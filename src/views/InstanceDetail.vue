@@ -26,6 +26,7 @@ import { formatPrice, formatPriceWithCycle, getExpireStatus, getExpireText, isFr
 
 const LoadChart = defineAsyncComponent(() => import('@/components/LoadChart.vue'))
 const PingChart = defineAsyncComponent(() => import('@/components/PingChart.vue'))
+const IpQualityPanel = defineAsyncComponent(() => import('@/components/IpQualityPanel.vue'))
 
 const route = useRoute()
 const router = useRouter()
@@ -38,7 +39,7 @@ const financeCurrency = ref<CurrencyCode>('CNY')
 // 近一天网速峰值（B/s）
 const peakNetOut = ref(0)
 const peakNetIn = ref(0)
-const activeDetailSection = ref<'overview' | 'load' | 'ping'>('overview')
+const activeDetailSection = ref<'overview' | 'load' | 'ping' | 'ipq'>('overview')
 const data = computed(() => nodesStore.visibleNodesByUuid.get(String(route.params.id)))
 const detailNodes = computed(() => nodesStore.visibleNodes)
 const detailNodeIndex = computed(() => detailNodes.value.findIndex(node => node.uuid === data.value?.uuid))
@@ -592,6 +593,10 @@ async function copyText(value: string): Promise<void> {
               <Icon icon="tabler:timeline" :width="12" :height="12" />
               延迟
             </TabsTrigger>
+            <TabsTrigger value="ipq" class="h-6.5 flex-none shrink-0 gap-1 text-xs border-none data-[state=active]:text-selection shadow-none rounded-sm">
+              <Icon icon="tabler:shield-check" :width="12" :height="12" />
+              IP 质量
+            </TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -797,6 +802,9 @@ async function copyText(value: string): Promise<void> {
 
       <LoadChart v-if="!appStore.nodeDetailSectionTabsEnabled || activeDetailSection === 'load'" :uuid="data.uuid" class="px-4" />
       <PingChart v-if="!appStore.nodeDetailSectionTabsEnabled || activeDetailSection === 'ping'" :uuid="data.uuid" class="px-4" />
+      <div v-if="!appStore.nodeDetailSectionTabsEnabled || activeDetailSection === 'ipq'" class="px-4">
+        <IpQualityPanel :node-name="data.name" :url="appStore.ipQualityUrl" />
+      </div>
     </template>
   </div>
 </template>

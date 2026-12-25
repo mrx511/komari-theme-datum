@@ -934,6 +934,12 @@ const useAppStore = defineStore('app', () => {
 
   const visitorInfoEnabled = computed<boolean>(() => readBooleanSetting(themeSettings.value, 'visitorInfoEnabled', true))
 
+  const ipQualityUrl = computed<string>(() => {
+    const value = themeSettings.value.ipQualityUrl
+    // 后台尚未保存过新设置时 theme_settings 里没有这个键，用清单默认值兜底；显式留空才关闭
+    return typeof value === 'string' ? value.trim() : 'https://tz.xzwnet.com/ipq/nodes.json'
+  })
+
   const generalCardEnabledMap = computed<Record<GeneralCardKey, boolean>>(() => {
     const settings = themeSettings.value
     const enabledMap: Record<GeneralCardKey, boolean> = { ...DEFAULT_GENERAL_CARD_ENABLED }
@@ -1232,6 +1238,7 @@ const useAppStore = defineStore('app', () => {
     hideEarth,
     hideGeneralCard,
     visitorInfoEnabled,
+    ipQualityUrl,
     generalCardEnabledMap,
     generalCardOrder,
     homeToolsEnabled,
