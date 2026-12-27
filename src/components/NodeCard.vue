@@ -500,7 +500,7 @@ function hasRegion(region: string | null | undefined): boolean {
               <span class="w-full truncate text-[12px] font-semibold leading-none">{{ task.shortName }}</span>
               <span class="flex w-full min-w-0 items-baseline gap-2 leading-none">
                 <span class="truncate text-[13px] tabular-nums font-semibold" :class="task.status === 'loss' || task.status === 'offline' ? 'text-destructive' : task.status === 'no-data' ? 'text-muted-foreground' : 'text-success'">{{ task.display }}</span>
-                <span class="truncate text-[12px] tabular-nums font-medium" :class="task.lossDisplay === '—' || task.lossDisplay === '0.0%' ? 'text-muted-foreground' : 'text-warning'">{{ task.lossDisplay }}</span>
+                <span class="truncate text-[12px] tabular-nums font-semibold" :class="task.lossDisplay === '—' || task.lossDisplay === '0.0%' ? 'text-muted-foreground' : 'text-warning'">{{ task.lossDisplay.endsWith('%') ? task.lossDisplay.slice(0, -1) : task.lossDisplay }}<span v-if="task.lossDisplay.endsWith('%')" class="-ml-[0.1em]">%</span></span>
               </span>
               <!-- 单柱状图：近24小时逐小时，22px 内延迟区14px+基线1px+丢包区7px；基线上柱高=延迟（绿，丢包才变琥珀/红），基线下小柱=丢包 -->
               <span data-node-ping-metric="chart" class="relative -mt-0.5 block h-[22px] min-h-[22px] shrink-0 min-w-0 w-full">
