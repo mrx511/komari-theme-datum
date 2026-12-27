@@ -480,29 +480,29 @@ function hasRegion(region: string | null | undefined): boolean {
           </div>
         </div>
 
-        <!-- 全部 Ping 任务一排多列（含 v6 线路）：短名 + 最近延迟 + 趋势柱 + 1 小时丢包 -->
+        <!-- 全部 Ping 任务两行三列：第一行 v4（Home/电信/教育网），第二行 v6（联通v6/电信v6/教育网v6） -->
         <div v-if="taskLatencyItems.length" class="flex flex-col gap-1.5 rounded-lg bg-slate-500/5 p-2">
           <span v-if="!props.node.online" class="text-[11px] font-medium text-destructive" :title="lastReportLabel">
             离线<span aria-hidden="true" class="datum-sep" />{{ lastReportLabel }}
           </span>
-          <div class="grid w-full gap-1.5" :style="{ gridTemplateColumns: `repeat(${taskLatencyItems.length}, minmax(0, 1fr))` }">
+          <div class="grid w-full grid-cols-3 gap-1.5">
             <button
               v-for="task in taskLatencyItems"
               :key="task.taskId"
               type="button"
               :data-node-ping-task-id="task.taskId"
-              class="group/ping-task flex min-w-0 flex-col items-center gap-1 text-center"
+              class="group/ping-task flex min-w-0 flex-col items-center gap-1 rounded-md bg-slate-500/5 p-1.5 text-center"
               :title="`${task.name}：最近延迟 ${task.display}，近1小时丢包 ${task.lossDisplay}；监测记录约每分钟更新${!props.node.online ? `；${lastReportLabel}` : ''}`"
               :aria-label="`${props.node.name} ${task.name}最近延迟 ${task.display}，近1小时丢包 ${task.lossDisplay}`"
               @click.stop="emit('pingClick')"
             >
               <span class="w-full truncate text-[11px] font-semibold leading-none">{{ task.shortName }}</span>
               <span class="w-full truncate text-[12px] tabular-nums font-semibold leading-none" :class="task.status === 'loss' || task.status === 'offline' ? 'text-destructive' : task.status === 'no-data' ? 'text-muted-foreground' : 'text-success'">{{ task.display }}</span>
-              <span data-node-ping-metric="latency" class="grid h-10 min-w-0 w-full items-end gap-[1px] border-b border-slate-500/15" :style="{ gridTemplateColumns: `repeat(${task.latencyBars.length}, minmax(0, 1fr))` }">
-                <span v-for="bar in task.latencyBars" :key="bar.key" class="min-w-0 rounded-t-[1px]" :class="bar.className" :style="{ height: `${bar.heightPct}%` }" :title="bar.tooltip" />
+              <span data-node-ping-metric="latency" class="grid h-2 min-w-0 w-full gap-[1px]" :style="{ gridTemplateColumns: `repeat(${task.latencyBars.length}, minmax(0, 1fr))` }">
+                <span v-for="bar in task.latencyBars" :key="bar.key" class="h-full min-w-0 rounded-[1px]" :class="bar.className" :title="bar.tooltip" />
               </span>
-              <span data-node-ping-metric="loss" class="grid h-3 min-w-0 w-full items-end gap-[1px]" :style="{ gridTemplateColumns: `repeat(${task.lossBars.length}, minmax(0, 1fr))` }">
-                <span v-for="bar in task.lossBars" :key="bar.key" class="min-w-0 rounded-t-[1px]" :class="bar.className" :style="{ height: `${bar.heightPct}%` }" :title="bar.tooltip" />
+              <span data-node-ping-metric="loss" class="grid h-2 min-w-0 w-full gap-[1px]" :style="{ gridTemplateColumns: `repeat(${task.lossBars.length}, minmax(0, 1fr))` }">
+                <span v-for="bar in task.lossBars" :key="bar.key" class="h-full min-w-0 rounded-[1px]" :class="bar.className" :title="bar.tooltip" />
               </span>
               <span class="w-full truncate text-[11px] tabular-nums font-medium leading-none" :class="task.lossDisplay === '—' ? 'text-muted-foreground' : 'text-warning'">{{ task.lossDisplay }}</span>
             </button>

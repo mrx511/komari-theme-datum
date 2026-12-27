@@ -14,8 +14,6 @@ export interface NodePingBar {
   key: string
   className: string
   tooltip: string
-  // 柱高百分比（0-100）：延迟按本任务近 1 小时峰值比例，丢包按丢包率比例。
-  heightPct: number
 }
 
 interface UseNodePingDisplayOptions {
@@ -97,15 +95,10 @@ function buildTaskBars(history: NodePingTaskLatency['history'], metric: NodePing
     buckets[index]?.push(point)
   }
 
-  // 柱高归一化基准：延迟取本任务窗口内峰值（至少 60ms，避免低延迟线路柱子全满格），
-  // 丢包取 10% 满格。无数据留一条矮基线，全丢包/离线满格示警。
   const bucketValues = buckets.map((points) => {
     const valid = points.flatMap(point => point[metric] === null ? [] : [point[metric]!])
     return valid.length ? valid.reduce((sum, current) => sum + current, 0) / valid.length : null
   })
-  const peak = metric === 'latency'
-    ? Math.max(60, ...bucketValues.flatMap(value => value === null ? [] : [value]))
-    : 10
 
   return Array.from({ length: TASK_PING_BAR_COUNT }, (_, index) => {
     const bucketStart = windowStart + index * bucketDuration
@@ -117,15 +110,9 @@ function buildTaskBars(history: NodePingTaskLatency['history'], metric: NodePing
     const offlineGap = !points.length && offlineSince !== null && bucketEnd > offlineSince
     const fullLoss = metric === 'latency' && points.length > 0
       && points.every(point => point.loss !== null && point.loss >= 100 - 1e-6)
-    const heightPct = offlineGap || fullLoss
-      ? 100
-      : value === null
-        ? 8
-        : Math.min(100, Math.max(12, (value / peak) * 100))
 
     return {
       key: `task-${metric}-${index}`,
-      heightPct,
       className: !points.length ? offlineGap ? 'bg-destructive/55' : 'bg-muted-foreground/10' : fullLoss ? getLossToneClass(100) : value === null ? 'bg-muted-foreground/15' : metric === 'latency' ? getLatencyToneClass(value) : getLossToneClass(value),
       tooltip: !latest
         ? `${interval}\n${offlineGap ? '节点离线，未收到探测记录' : '无采样数据'}`
@@ -184,7 +171,7 @@ export function useNodePingDisplay(
       ...configured.map(task => ({ ...measured.get(task.id), taskId: task.id, name: task.name?.trim() || measured.get(task.id)?.name || `Task ${task.id}` })),
       ...pingStats.taskLatencies.value.filter(task => !configured.some(configuredTask => configuredTask.id === task.taskId)),
     ]
-    // 首页卡片一排多列：常用线路按固定顺序在前（第一行 Home/电信/教育网，
+    // 首页卡片两行三列：常用线路按固定顺序在前（第一行 Home/电信/教育网，
     // 第二行 联通v6/电信v6/教育网v6；别名紧跟本名），其余保持后端顺序垫后。
     const preferredOrder = ['Home', '山东电信', '教育网', '山东联通v6', '山东联通', '山东电信v6', '山东电信 IPv6', '教育网v6']
     const rank = (name: string) => {
@@ -240,7 +227,6 @@ export function useNodePingDisplay(
       key: `${metric}-empty-${index}`,
       className: 'bg-muted-foreground/10',
       tooltip,
-      heightPct: 8,
     }))
   }
 
