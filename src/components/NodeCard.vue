@@ -493,8 +493,8 @@ function hasRegion(region: string | null | undefined): boolean {
               type="button"
               :data-node-ping-task-id="task.taskId"
               class="group/ping-task flex min-w-0 flex-col items-start gap-1 rounded-md bg-slate-500/5 p-1.5 text-left"
-              :title="`${task.name}：最近延迟 ${task.display}，近1小时丢包 ${task.lossDisplay}；监测记录约每分钟更新${!props.node.online ? `；${lastReportLabel}` : ''}`"
-              :aria-label="`${props.node.name} ${task.name}最近延迟 ${task.display}，近1小时丢包 ${task.lossDisplay}`"
+              :title="`${task.name}：最近延迟 ${task.display}，${task.lossWindowLabel}丢包 ${task.lossDisplay}；柱状图为${task.chartWindowLabel}趋势，监测记录约每分钟更新${!props.node.online ? `；${lastReportLabel}` : ''}`"
+              :aria-label="`${props.node.name} ${task.name}最近延迟 ${task.display}，${task.lossWindowLabel}丢包 ${task.lossDisplay}`"
               @click.stop="emit('pingClick')"
             >
               <span class="w-full truncate text-[12px] font-semibold leading-none">{{ task.shortName }}</span>
@@ -502,13 +502,13 @@ function hasRegion(region: string | null | undefined): boolean {
                 <span class="truncate text-[13px] tabular-nums font-semibold" :class="task.status === 'loss' || task.status === 'offline' ? 'text-destructive' : task.status === 'no-data' ? 'text-muted-foreground' : 'text-success'">{{ task.display }}</span>
                 <span class="truncate text-[12px] tabular-nums font-medium" :class="task.lossDisplay === '—' || task.lossDisplay === '0.0%' ? 'text-muted-foreground' : 'text-warning'">{{ task.lossDisplay }}</span>
               </span>
-              <!-- 单柱状图：基线上柱高=延迟，基线下红小柱=丢包 -->
+              <!-- 单柱状图：近24小时逐小时，基线上柱高=延迟（绿，丢包才变琥珀/红），基线下小柱=丢包 -->
               <span data-node-ping-metric="chart" class="relative -mt-0.5 block h-[22px] min-h-[22px] shrink-0 min-w-0 w-full">
                 <span class="absolute inset-x-0 bottom-[5px] border-b border-muted-foreground/25" aria-hidden="true" />
                 <span class="absolute inset-0 grid gap-[1px]" :style="{ gridTemplateColumns: `repeat(${task.chartBars.length}, minmax(0, 1fr))` }">
                   <span v-for="bar in task.chartBars" :key="bar.key" class="relative min-w-0" :title="bar.tooltip">
                     <span class="absolute inset-x-0 bottom-[6px] rounded-t-[1px]" :class="bar.className" :style="{ height: `${(bar.heightPct / 100) * 16}px` }" />
-                    <span v-if="bar.lossHeightPct > 0" class="absolute inset-x-0 top-[18px] rounded-b-[1px] bg-destructive/80" :style="{ height: `${(bar.lossHeightPct / 100) * 4}px` }" />
+                    <span v-if="bar.lossHeightPct > 0" class="absolute inset-x-0 top-[18px] rounded-b-[1px]" :class="bar.lossClassName" :style="{ height: `${(bar.lossHeightPct / 100) * 4}px` }" />
                   </span>
                 </span>
               </span>

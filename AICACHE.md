@@ -13,6 +13,11 @@
 
 ## 当前任务
 
+- 状态：done，v1.0.26 首页柱状图颜色与窗口对齐 DStatus（2026-12-27，用户截图：Komari 境外节点近满格全红、DStatus 颜色合理）。M4 UI/UX。
+- 根因：柱高公式两边同为 sqrt(延迟/300)；颜色差异在 Komari 按延迟绝对值分档（>160 橙、>200 红），DStatus 默认绿、仅丢包/告警变色；窗口 Komari 近 1 小时 20 桶被 `Math.min(preserveTime,1)` cap 死，DStatus 24h 逐小时。
+- 实现：`useNodePingDisplay` 柱色改丢包驱动（无丢包 signal-2 绿、>0 signal-4 琥珀、≥5% signal-5 红、全丢包红）；窗口 `min(ping_record_preserve_time,24)` 小时、24h 时逐小时 24 桶（线上 preserve=168）；丢包小柱 /20 满格、min 22%、>0 琥珀/≥5% 红；桶均值按降采样 count 加权（`useNodePingStats` 历史点带 latencyWeight/lossWeight）；卡片丢包率保持近 1 小时口径（另发轻量 getPingMetricStats hours=1，约 2KB/节点，失败回退窗口均值并改文案）；列表视图条同步。字号、四套配色未动。
+- 验证：lint+build 过，zip 清单 1.0.26；线上 RPC 实测 preserve=168、24h max_points=150 单节点约 102KB（gzip 后更小）；本地 dist 代理线上 API 无头 Chromium 截图，51 个任务图均 24 桶，境外节点以绿为主，山东电信列红多为真实丢包 10–20%（与 DStatus severity 同判），tooltip 显示近1小时丢包+近24小时趋势。
+
 - 状态：done，v1.0.19 修复无 v6 节点仍显示 v6 行（2026-12-27，用户截图实证 HK-AliyunC）。
 - 根因：metric 延迟序列全丢包下发 0（非 null/-1），useNodePingStats 把 0 当 0ms 有效采样，hasV6 恒真。修复：metric 延迟 <=0 转 -1 丢包标记；hasV6 只认 >0 真实延迟，纯 v6 样本 <5 先不隐藏防误判。
 - 验证：线上 RPC 原始数据 HK-AliyunC/HK-CST/HK-V6VPS 纯 v6 total59 valid0 latest null、延迟序列 59 个 0；CN-Home valid59。

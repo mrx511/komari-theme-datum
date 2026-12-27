@@ -27,7 +27,7 @@ export interface NodePingTaskLatency {
   latency: number | null
   loss: number | null
   status: 'ok' | 'loss' | 'no-data'
-  history: Array<{ time: string, latency: number | null, loss: number | null }>
+  history: Array<{ time: string, latency: number | null, loss: number | null, latencyWeight?: number, lossWeight?: number }>
 }
 
 interface PingRecord {
@@ -35,6 +35,7 @@ interface PingRecord {
   task_id: number
   time: string
   value: number
+  count?: number
 }
 
 interface MetricLossPoint {
@@ -249,7 +250,7 @@ function buildRecordsByClient(records: PingRecord[]): Map<string, PingRecord[]> 
   return grouped
 }
 
-function normalizeTaskId(taskId: string): number {
+export function normalizeTaskId(taskId: string): number {
   if (!taskId.trim())
     return Number.NaN
 
@@ -338,6 +339,7 @@ async function loadPingMetricRecords(nodeUuid: string, hours: number, maxCount?:
           // metric 延迟序列全丢包时下发 0（不是 null/-1），转成丢包标记，
           // 否则会被当成 0ms 有效采样（无 v6 节点 v6 行误显示的根因）。
           value: point.value > 0 ? point.value : -1,
+          count: isFiniteNumber(point.count) && point.count > 0 ? point.count : undefined,
         })
       }
     }
@@ -659,6 +661,8 @@ function buildTaskLatencies(records: PingRecord[], metricStats: PingMetricTaskSt
       time: record.time,
       latency: record.value >= 0 ? record.value : null,
       loss: record.value >= 0 ? 0 : 100,
+      latencyWeight: record.count,
+      lossWeight: record.count,
     })
     historyByTask.set(record.task_id, history)
   }
@@ -670,6 +674,10 @@ function buildTaskLatencies(records: PingRecord[], metricStats: PingMetricTaskSt
       time: point.time,
       latency: existing?.latency ?? null,
       loss: Math.min(100, Math.max(0, point.value * 100)),
+      latencyWeight: existing?.latencyWeight,
+      // 降采样点代表 count 个原始采样，桶均值按 count 加权，
+      // 避免末尾未满桶的小样本点与整桶点同权拉偏丢包率。
+      lossWeight: point.count,
     })
     historyByTask.set(point.taskId, history)
   }
