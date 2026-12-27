@@ -13,8 +13,9 @@
 
 ## 当前任务
 
-- 状态：in-progress，v1.0.15 首页卡片延迟目标排布顺序调整（2026-12-27，用户指定顺序）。M4 UI/UX。
+- 状态：done，v1.0.15 首页卡片延迟目标排布顺序调整（2026-12-27，用户指定顺序）。M4 UI/UX。
 - 实现：`useNodePingDisplay` 的 preferredOrder 改为 Home/山东电信/教育网/山东联通v6/山东联通/山东电信v6/山东电信 IPv6/教育网v6（两行三列：第一行 Home/电信/教育网，第二行 联通v6/电信v6/教育网v6；别名紧跟本名），未知任务保持后端顺序垫后。字号、四套配色未动。
+- 验证：lint+build 过；GitHub release v1.0.15（datum-build-00b0671.zip）；DE-BeroHost /opt/komari/data/theme/datum/ 已覆盖部署（旧版备份 datum.bak-1.0.14-20261227），清单 1.0.15、本机 2211 与公网 tz.ccxv.de 均 200，公网 datum-services chunk 含新顺序数组；RPC 实测 CN-Home 六任务数值齐全。本地 Chromium 经代理连 tz.ccxv.de 隧道失败，未截图。
 
 - 状态：done（待部署验证），v1.0.14 首页卡片延迟一排多列（2026-12-27，用户反馈 v6 监测在首页看不到）。M4 UI/UX。
 - 实现：NodeCard 延迟区由逐任务竖排改为一排多列（任务数动态列数），顺序 Home/电信/电信v6/联通v6/教育/教育v6 优先、其余保持后端顺序；列头短名（去山东前缀、教育网→教育、IPv6→v6），每列最近延迟+20格延迟条+20格丢包条+1小时丢包率。
