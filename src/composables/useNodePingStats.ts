@@ -335,7 +335,9 @@ async function loadPingMetricRecords(nodeUuid: string, hours: number, maxCount?:
           client: series.entity_id,
           task_id: taskId,
           time: point.time,
-          value: point.value,
+          // metric 延迟序列全丢包时下发 0（不是 null/-1），转成丢包标记，
+          // 否则会被当成 0ms 有效采样（无 v6 节点 v6 行误显示的根因）。
+          value: point.value > 0 ? point.value : -1,
         })
       }
     }

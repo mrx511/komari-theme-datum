@@ -13,6 +13,10 @@
 
 ## 当前任务
 
+- 状态：done，v1.0.19 修复无 v6 节点仍显示 v6 行（2026-12-27，用户截图实证 HK-AliyunC）。
+- 根因：metric 延迟序列全丢包下发 0（非 null/-1），useNodePingStats 把 0 当 0ms 有效采样，hasV6 恒真。修复：metric 延迟 <=0 转 -1 丢包标记；hasV6 只认 >0 真实延迟，纯 v6 样本 <5 先不隐藏防误判。
+- 验证：线上 RPC 原始数据 HK-AliyunC/HK-CST/HK-V6VPS 纯 v6 total59 valid0 latest null、延迟序列 59 个 0；CN-Home valid59。
+
 - 状态：done，v1.0.18 无 v6 节点不显示 v6 延迟行（2026-12-27，用户补充）。M4 UI/UX。
 - 实现：`useNodePingDisplay` 以纯 v6 目标（电信v6/联通v6，AAAA-only）近 1 小时有效采样为信号（公开接口不下发节点 IP；教育网v6 双栈回落 IPv4 不作依据）；无有效采样时过滤全部 v6 任务，卡片只显示第一行 v4。双栈节点两行照常。
 - 验证：lint+build 过；线上 RPC 核对 17 节点 v6 有效采样与双栈名单一致（9 双栈 / 8 无 v6）。

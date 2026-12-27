@@ -187,11 +187,15 @@ export function useNodePingDisplay(
     // 教育网v6 是双栈域名、无 v6 时会回落 IPv4，不能作判断依据。
     const isV6Task = (name: string) => V6_TASK_NAME.test(name)
     const strictV6Tasks = ordered.filter(task => isV6Task(task.name) && !EDU_TASK_NAME.test(task.name))
+    // 有效采样必须是 >0 的真实延迟：全丢包时后端延迟序列下发 0，
+    // 不能把 0ms 当有效（v1.0.18 误判根因）。样本太少（刚加目标）先不隐藏。
     const hasV6 = strictV6Tasks.some(task =>
-      (task.latency !== null && task.latency !== undefined)
-      || (task.history ?? []).some(point => point.latency !== null),
+      (typeof task.latency === 'number' && task.latency > 0)
+      || (task.history ?? []).some(point => typeof point.latency === 'number' && point.latency > 0),
     )
-    const visible = strictV6Tasks.length && !hasV6
+    const strictV6Samples = strictV6Tasks.reduce((sum, task) =>
+      sum + (task.history ?? []).filter(point => point.latency !== null || point.loss !== null).length, 0)
+    const visible = strictV6Tasks.length && !hasV6 && strictV6Samples >= 5
       ? ordered.filter(task => !isV6Task(task.name))
       : ordered
 
