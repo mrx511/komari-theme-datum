@@ -15,7 +15,7 @@
 
 - 状态：done，v1.0.27 首页柱状图比例调整（2026-12-27，用户反馈上面延迟柱太高、下面丢包小柱太矮）。M4 UI/UX。
 - 实现：延迟量程 sqrt(延迟/300)→sqrt(延迟/600)（50ms≈29%、200ms≈58%、290ms≈70%、360ms≈77%，最小可见 10% 保留）；丢包小柱 /20 满格 min22% → /10 满格 min30%；容器总高仍 22px，内部分配延迟区 14px+基线 1px+丢包区 7px（NodeCard：基线 bottom-7、延迟 bottom-8×14px、丢包 top-15×7px），与 DStatus 同量程同分配。颜色分档、24h 窗口、首页只 v4、字号配色不动。
-- 验证：见本条下方部署后补记（lint+build、线上 200/版本、chunk 新量程、真实境外节点柱高）。
+- 验证：lint+build 过，zip 清单 1.0.27；GitHub main fb3ab8a + release v1.0.27（datum-build-fb3ab8a.zip）；DE-BeroHost 部署该 zip（旧 1.0.26 备份 /opt/komari/backups/theme/datum.bak-1.0.26-20261227），线上 tz.ccxv.de 200、清单 1.0.27，datum-services chunk 含 sqrt(延迟/600) 与丢包 max(30, loss/10)，NodeCard chunk 含 14px/7px 与 bottom-8/top-15 定位、无旧 16px。真实数据（24h avg）：DE-BeroHost/UK 约 262–270ms 新柱约 66–67%（旧 93–95%），USA-Vmiss 约 153ms 约 51%。
 
 - 状态：done，v1.0.26 首页柱状图颜色与窗口对齐 DStatus（2026-12-27，用户截图：Komari 境外节点近满格全红、DStatus 颜色合理）。M4 UI/UX。
 - 根因：柱高公式两边同为 sqrt(延迟/300)；颜色差异在 Komari 按延迟绝对值分档（>160 橙、>200 红），DStatus 默认绿、仅丢包/告警变色；窗口 Komari 近 1 小时 20 桶被 `Math.min(preserveTime,1)` cap 死，DStatus 24h 逐小时。
