@@ -2,7 +2,7 @@
   "name": "Datum · 工程图纸",
   "short": "datum",
   "description": "Datum（基准）by mrx511：给 Komari / Lite 的工程图纸主题，拓扑总图、分区图、设备表与 Ping 多任务监测",
-  "version": "1.0.24",
+  "version": "1.0.25",
   "author": "mrx511",
   "url": "https://github.com/mrx511/komari-theme-datum",
   "preview": "preview-datum.png",

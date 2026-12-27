@@ -492,13 +492,16 @@ function hasRegion(region: string | null | undefined): boolean {
               :key="task.taskId"
               type="button"
               :data-node-ping-task-id="task.taskId"
-              class="group/ping-task flex min-w-0 flex-col items-center gap-1 rounded-md bg-slate-500/5 p-1.5 text-center"
+              class="group/ping-task flex min-w-0 flex-col items-start gap-1 rounded-md bg-slate-500/5 p-1.5 text-left"
               :title="`${task.name}：最近延迟 ${task.display}，近1小时丢包 ${task.lossDisplay}；监测记录约每分钟更新${!props.node.online ? `；${lastReportLabel}` : ''}`"
               :aria-label="`${props.node.name} ${task.name}最近延迟 ${task.display}，近1小时丢包 ${task.lossDisplay}`"
               @click.stop="emit('pingClick')"
             >
               <span class="w-full truncate text-[12px] font-semibold leading-none">{{ task.shortName }}</span>
-              <span class="w-full truncate text-[13px] tabular-nums font-semibold leading-none" :class="task.status === 'loss' || task.status === 'offline' ? 'text-destructive' : task.status === 'no-data' ? 'text-muted-foreground' : 'text-success'">{{ task.display }}</span>
+              <span class="flex w-full min-w-0 items-baseline gap-2 leading-none">
+                <span class="truncate text-[13px] tabular-nums font-semibold" :class="task.status === 'loss' || task.status === 'offline' ? 'text-destructive' : task.status === 'no-data' ? 'text-muted-foreground' : 'text-success'">{{ task.display }}</span>
+                <span class="truncate text-[12px] tabular-nums font-medium" :class="task.lossDisplay === '—' || task.lossDisplay === '0.0%' ? 'text-muted-foreground' : 'text-warning'">{{ task.lossDisplay }}</span>
+              </span>
               <!-- 单柱状图：基线上柱高=延迟，基线下红小柱=丢包 -->
               <span data-node-ping-metric="chart" class="relative -mt-0.5 block h-[22px] min-h-[22px] shrink-0 min-w-0 w-full">
                 <span class="absolute inset-x-0 bottom-[5px] border-b border-muted-foreground/25" aria-hidden="true" />
@@ -509,7 +512,6 @@ function hasRegion(region: string | null | undefined): boolean {
                   </span>
                 </span>
               </span>
-              <span class="w-full truncate text-[12px] tabular-nums font-medium leading-none" :class="task.lossDisplay === '—' ? 'text-muted-foreground' : 'text-warning'">{{ task.lossDisplay }}</span>
             </button>
           </div>
         </div>

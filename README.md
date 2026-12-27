@@ -251,6 +251,16 @@ bun run test:visual
 ## 📝 版本记录
 
 <details open>
+<summary><strong>v1.0.25 · 首页卡片延迟区排版与 DStatus 一致</strong></summary>
+
+- 首页节点卡片延迟区改左对齐排版：名称一行，延迟值与丢包率同一行（ms 左、% 右，间距 8px），柱状图在数字下方，不再名称/延迟居中、丢包率单独在柱图下方
+- 丢包率 0.0% 改灰色、>0 琥珀色，与 DStatus 一致
+- 首页只显示 v4 三列（Home、电信、教育）、22px 单柱图、统一量程 sqrt(延迟ms / 300)、丢包基线下红色小柱、丢包率全部显示、字号不变
+- v6 目标仍只在节点详情 / 网络质量里显示，四套配色不变
+
+</details>
+
+<details>
 <summary><strong>v1.0.24 · 首页卡片延迟区字体调大一号</strong></summary>
 
 - 首页节点卡片延迟区三列（Home、电信、教育）名称字号 11px → 12px
