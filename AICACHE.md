@@ -13,8 +13,9 @@
 
 ## 当前任务
 
-- 状态：in-progress，v1.0.28 首页卡片丢包率字重修复（2026-12-27）。M4 UI/UX。
+- 状态：done，v1.0.28 首页卡片丢包率字重修复（2026-12-27）。M4 UI/UX。
 - 根因：NodeCard 延迟值 font-semibold（600），同行丢包率 font-medium（500），细一档。修复：丢包率改 font-semibold（600）；百分号拆出负边距 -0.1em 与数字紧贴（字符串本无空格，收字形侧边距）；字号/颜色/其余不变。本地 main 与 origin 内容一致仅哈希重写，已对齐 origin/main 后改动。
+- 验证：lint+build 过，zip 清单 1.0.28；GitHub main 6f251e2 + release v1.0.28（datum-build-6f251e2.zip）；DE-BeroHost 部署该 release zip（旧 1.0.27 备份 /opt/komari/backups/theme/datum.bak-1.0.27-20261227），线上 tz.ccxv.de 200、/themes/datum/komari-theme.json 清单 1.0.28，NodeCard chunk 含延迟 text-[13px] font-semibold 与丢包 text-[12px] font-semibold、无旧 font-medium 丢包类，含 -ml-[0.1em] 且 CSS 规则 margin-left:-.1em、--font-weight-semibold:600。
 
 - 状态：done，v1.0.27 首页柱状图比例调整（2026-12-27，用户反馈上面延迟柱太高、下面丢包小柱太矮）。M4 UI/UX。
 - 实现：延迟量程 sqrt(延迟/300)→sqrt(延迟/600)（50ms≈29%、200ms≈58%、290ms≈70%、360ms≈77%，最小可见 10% 保留）；丢包小柱 /20 满格 min22% → /10 满格 min30%；容器总高仍 22px，内部分配延迟区 14px+基线 1px+丢包区 7px（NodeCard：基线 bottom-7、延迟 bottom-8×14px、丢包 top-15×7px），与 DStatus 同量程同分配。颜色分档、24h 窗口、首页只 v4、字号配色不动。
