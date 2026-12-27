@@ -132,3 +132,7 @@
 - 用户决定：首页只显示 V4，V6 只在网络质量里显示。`useNodePingDisplay.taskLatencyItems` 无条件过滤 v6/ipv6 任务名、最多三列（Home/山东电信/教育网优先），删掉 v1.0.18/19 的无 v6 探测隐藏逻辑。详情/网络质量走 PingChart/LoadChart 独立取数，不经此 composable，v6 三目标照常；ping 任务不删。
 - 等高齐平：HomeView 卡片外层 + DeferredRender + NodeCard 全 h-full，CardX 内容区 flex-1，延迟区 mt-auto 贴底；同行卡片等高、底部齐平无留白。22px 单柱图、统一量程 sqrt(延迟/300)、丢包率、字号四套配色不变。
 - 注：v1.0.22 统一量程此前只在本地工作树未提交，本次随 1.0.23 一并进历史（README/AICACHE 两条都在）。
+
+## 2026-12-27 · Datum v1.0.24 首页卡片延迟区字体调大一号
+
+- 用户补充要求：首页卡片延迟区字体稍微大一点。NodeCard 延迟三列名称 11px→12px、ms 数值 12px→13px、丢包 % 11px→12px；三列排布、22px 单柱图、统一量程、四套配色不变，truncate 保留防溢出。

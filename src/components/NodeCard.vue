@@ -497,8 +497,8 @@ function hasRegion(region: string | null | undefined): boolean {
               :aria-label="`${props.node.name} ${task.name}最近延迟 ${task.display}，近1小时丢包 ${task.lossDisplay}`"
               @click.stop="emit('pingClick')"
             >
-              <span class="w-full truncate text-[11px] font-semibold leading-none">{{ task.shortName }}</span>
-              <span class="w-full truncate text-[12px] tabular-nums font-semibold leading-none" :class="task.status === 'loss' || task.status === 'offline' ? 'text-destructive' : task.status === 'no-data' ? 'text-muted-foreground' : 'text-success'">{{ task.display }}</span>
+              <span class="w-full truncate text-[12px] font-semibold leading-none">{{ task.shortName }}</span>
+              <span class="w-full truncate text-[13px] tabular-nums font-semibold leading-none" :class="task.status === 'loss' || task.status === 'offline' ? 'text-destructive' : task.status === 'no-data' ? 'text-muted-foreground' : 'text-success'">{{ task.display }}</span>
               <!-- 单柱状图：基线上柱高=延迟，基线下红小柱=丢包 -->
               <span data-node-ping-metric="chart" class="relative block h-[22px] min-h-[22px] shrink-0 min-w-0 w-full">
                 <span class="absolute inset-x-0 bottom-[5px] border-b border-muted-foreground/25" aria-hidden="true" />
@@ -509,7 +509,7 @@ function hasRegion(region: string | null | undefined): boolean {
                   </span>
                 </span>
               </span>
-              <span class="w-full truncate text-[11px] tabular-nums font-medium leading-none" :class="task.lossDisplay === '—' ? 'text-muted-foreground' : 'text-warning'">{{ task.lossDisplay }}</span>
+              <span class="w-full truncate text-[12px] tabular-nums font-medium leading-none" :class="task.lossDisplay === '—' ? 'text-muted-foreground' : 'text-warning'">{{ task.lossDisplay }}</span>
             </button>
           </div>
         </div>

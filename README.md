@@ -251,6 +251,16 @@ bun run test:visual
 ## 📝 版本记录
 
 <details open>
+<summary><strong>v1.0.24 · 首页卡片延迟区字体调大一号</strong></summary>
+
+- 首页节点卡片延迟区三列（Home、电信、教育）名称字号 11px → 12px
+- 延迟数值（如 268 ms）字号 12px → 13px，丢包率（如 0.0%）字号 11px → 12px
+- 三列排布、22px 单柱图、统一量程 sqrt(延迟ms / 300)、丢包基线下红色小柱不变，桌面与手机不溢出
+- v6 目标仍只在节点详情 / 网络质量里显示，四套配色不变
+
+</details>
+
+<details>
 <summary><strong>v1.0.23 · 首页卡片只显示 v4 三列</strong></summary>
 
 - 首页节点卡片延迟区只显示 v4 三列：Home、电信、教育网，一行三列单柱状图，图高 22px
