@@ -13,6 +13,10 @@
 
 ## 当前任务
 
+- 状态：done，v1.0.27 首页柱状图比例调整（2026-12-27，用户反馈上面延迟柱太高、下面丢包小柱太矮）。M4 UI/UX。
+- 实现：延迟量程 sqrt(延迟/300)→sqrt(延迟/600)（50ms≈29%、200ms≈58%、290ms≈70%、360ms≈77%，最小可见 10% 保留）；丢包小柱 /20 满格 min22% → /10 满格 min30%；容器总高仍 22px，内部分配延迟区 14px+基线 1px+丢包区 7px（NodeCard：基线 bottom-7、延迟 bottom-8×14px、丢包 top-15×7px），与 DStatus 同量程同分配。颜色分档、24h 窗口、首页只 v4、字号配色不动。
+- 验证：见本条下方部署后补记（lint+build、线上 200/版本、chunk 新量程、真实境外节点柱高）。
+
 - 状态：done，v1.0.26 首页柱状图颜色与窗口对齐 DStatus（2026-12-27，用户截图：Komari 境外节点近满格全红、DStatus 颜色合理）。M4 UI/UX。
 - 根因：柱高公式两边同为 sqrt(延迟/300)；颜色差异在 Komari 按延迟绝对值分档（>160 橙、>200 红），DStatus 默认绿、仅丢包/告警变色；窗口 Komari 近 1 小时 20 桶被 `Math.min(preserveTime,1)` cap 死，DStatus 24h 逐小时。
 - 实现：`useNodePingDisplay` 柱色改丢包驱动（无丢包 signal-2 绿、>0 signal-4 琥珀、≥5% signal-5 红、全丢包红）；窗口 `min(ping_record_preserve_time,24)` 小时、24h 时逐小时 24 桶（线上 preserve=168）；丢包小柱 /20 满格、min 22%、>0 琥珀/≥5% 红；桶均值按降采样 count 加权（`useNodePingStats` 历史点带 latencyWeight/lossWeight）；卡片丢包率保持近 1 小时口径（另发轻量 getPingMetricStats hours=1，约 2KB/节点，失败回退窗口均值并改文案）；列表视图条同步。字号、四套配色未动。

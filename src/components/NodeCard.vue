@@ -502,13 +502,13 @@ function hasRegion(region: string | null | undefined): boolean {
                 <span class="truncate text-[13px] tabular-nums font-semibold" :class="task.status === 'loss' || task.status === 'offline' ? 'text-destructive' : task.status === 'no-data' ? 'text-muted-foreground' : 'text-success'">{{ task.display }}</span>
                 <span class="truncate text-[12px] tabular-nums font-medium" :class="task.lossDisplay === '—' || task.lossDisplay === '0.0%' ? 'text-muted-foreground' : 'text-warning'">{{ task.lossDisplay }}</span>
               </span>
-              <!-- 单柱状图：近24小时逐小时，基线上柱高=延迟（绿，丢包才变琥珀/红），基线下小柱=丢包 -->
+              <!-- 单柱状图：近24小时逐小时，22px 内延迟区14px+基线1px+丢包区7px；基线上柱高=延迟（绿，丢包才变琥珀/红），基线下小柱=丢包 -->
               <span data-node-ping-metric="chart" class="relative -mt-0.5 block h-[22px] min-h-[22px] shrink-0 min-w-0 w-full">
-                <span class="absolute inset-x-0 bottom-[5px] border-b border-muted-foreground/25" aria-hidden="true" />
+                <span class="absolute inset-x-0 bottom-[7px] border-b border-muted-foreground/25" aria-hidden="true" />
                 <span class="absolute inset-0 grid gap-[1px]" :style="{ gridTemplateColumns: `repeat(${task.chartBars.length}, minmax(0, 1fr))` }">
                   <span v-for="bar in task.chartBars" :key="bar.key" class="relative min-w-0" :title="bar.tooltip">
-                    <span class="absolute inset-x-0 bottom-[6px] rounded-t-[1px]" :class="bar.className" :style="{ height: `${(bar.heightPct / 100) * 16}px` }" />
-                    <span v-if="bar.lossHeightPct > 0" class="absolute inset-x-0 top-[18px] rounded-b-[1px]" :class="bar.lossClassName" :style="{ height: `${(bar.lossHeightPct / 100) * 4}px` }" />
+                    <span class="absolute inset-x-0 bottom-[8px] rounded-t-[1px]" :class="bar.className" :style="{ height: `${(bar.heightPct / 100) * 14}px` }" />
+                    <span v-if="bar.lossHeightPct > 0" class="absolute inset-x-0 top-[15px] rounded-b-[1px]" :class="bar.lossClassName" :style="{ height: `${(bar.lossHeightPct / 100) * 7}px` }" />
                   </span>
                 </span>
               </span>

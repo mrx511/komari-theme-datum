@@ -151,11 +151,13 @@ function buildTaskBars(history: NodePingTaskLatency['history'], metric: NodePing
 }
 
 // 单图柱状图：近 24 小时逐小时 24 桶（保留时长不足时缩窗），柱高用统一量程
-// sqrt(延迟ms / 300)（300ms 满格、封顶 100%，平方根让国内 10–60ms 也有可辨
-// 高度差），所有线路同一把尺可横向比较；最小可见高度保留 10% 下限（约 3ms
-// 以下同高）。柱色只看丢包（无丢包绿、>0 琥珀、≥5% 红），不按延迟染红
-// 境外节点。丢包在基线下按 20% 满格、最小 22% 画小柱（>0 琥珀、≥5% 红，
-// 与 DStatus 一致）；全丢包柱变红矮柱。
+// sqrt(延迟ms / 600)（600ms 满格、封顶 100%：50ms≈29%、200ms≈58%、
+// 290ms≈70%、360ms≈77%，境外节点不再近满格，平方根让国内 10–60ms 也有
+// 可辨高度差），所有线路同一把尺可横向比较；最小可见高度保留 10% 下限。
+// 柱色只看丢包（无丢包绿、>0 琥珀、≥5% 红），不按延迟染红境外节点。
+// 丢包在基线下按 10% 满格、最小 30% 画小柱（>0 琥珀、≥5% 红，与 DStatus
+// 同量程）；全丢包柱变红矮柱。容器 22px 内延迟区 14px + 基线 1px +
+// 丢包区 7px（NodeCard 定位）。
 function buildTaskChartBars(history: NodePingTaskLatency['history'], now: number, offlineSince: number | null, windowHours: number): NodePingChartBar[] {
   const { buckets, windowStart, bucketDuration } = bucketizeHistory(history, now, windowHours)
 
@@ -179,11 +181,11 @@ function buildTaskChartBars(history: NodePingTaskLatency['history'], now: number
 
     return {
       key: `task-chart-${index}`,
-      heightPct: item.latency === null ? fullLoss || offlineGap ? 18 : 6 : Math.max(10, Math.min(100, Math.sqrt(item.latency / 300) * 100)),
+      heightPct: item.latency === null ? fullLoss || offlineGap ? 18 : 6 : Math.max(10, Math.min(100, Math.sqrt(item.latency / 600) * 100)),
       className: !item.points.length
         ? offlineGap ? 'bg-destructive/55' : 'bg-muted-foreground/15'
         : fullLoss ? getLossSeverityClass(100) : item.latency === null ? 'bg-muted-foreground/20' : getLossSeverityClass(item.loss),
-      lossHeightPct: item.loss === null || item.loss <= 0 ? 0 : Math.max(22, Math.min(100, (item.loss / 20) * 100)),
+      lossHeightPct: item.loss === null || item.loss <= 0 ? 0 : Math.max(30, Math.min(100, (item.loss / 10) * 100)),
       lossClassName: getLossBarClass(item.loss ?? 0),
       tooltip: !latest
         ? `${interval}\n${offlineGap ? '节点离线，未收到探测记录' : '无采样数据'}`
