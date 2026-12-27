@@ -29,6 +29,8 @@ interface UseNodePingDisplayOptions {
 const SHORT_NAME_PREFIX = /^山东/
 const SHORT_NAME_EDU = /教育网/
 const SHORT_NAME_IPV6 = /\s*IPv6/i
+const V6_TASK_NAME = /v6|ipv6/i
+const EDU_TASK_NAME = /教育/
 const EMPTY_PING_BAR_COUNT = 20
 const TASK_PING_BAR_COUNT = 20
 const TASK_PING_WINDOW_MS = 60 * 60_000
@@ -180,7 +182,20 @@ export function useNodePingDisplay(
     }
     ordered.sort((left, right) => rank(left.name) - rank(right.name))
 
-    return ordered.map(task => ({
+    // 自身不带 v6 的节点不显示 v6 那一行。公开接口不下发节点 IP，
+    // 以纯 v6 目标（电信v6/联通v6，AAAA-only）近 1 小时是否有有效采样为信号；
+    // 教育网v6 是双栈域名、无 v6 时会回落 IPv4，不能作判断依据。
+    const isV6Task = (name: string) => V6_TASK_NAME.test(name)
+    const strictV6Tasks = ordered.filter(task => isV6Task(task.name) && !EDU_TASK_NAME.test(task.name))
+    const hasV6 = strictV6Tasks.some(task =>
+      (task.latency !== null && task.latency !== undefined)
+      || (task.history ?? []).some(point => point.latency !== null),
+    )
+    const visible = strictV6Tasks.length && !hasV6
+      ? ordered.filter(task => !isV6Task(task.name))
+      : ordered
+
+    return visible.map(task => ({
       taskId: task.taskId,
       name: task.name,
       // 窄列短名：去掉地区前缀与「网」字，全名保留在 title/aria-label。

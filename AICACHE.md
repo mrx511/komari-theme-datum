@@ -13,6 +13,10 @@
 
 ## 当前任务
 
+- 状态：done，v1.0.18 无 v6 节点不显示 v6 延迟行（2026-12-27，用户补充）。M4 UI/UX。
+- 实现：`useNodePingDisplay` 以纯 v6 目标（电信v6/联通v6，AAAA-only）近 1 小时有效采样为信号（公开接口不下发节点 IP；教育网v6 双栈回落 IPv4 不作依据）；无有效采样时过滤全部 v6 任务，卡片只显示第一行 v4。双栈节点两行照常。
+- 验证：lint+build 过；线上 RPC 核对 17 节点 v6 有效采样与双栈名单一致（9 双栈 / 8 无 v6）。
+
 - 状态：done，v1.0.15 首页卡片延迟目标排布顺序调整（2026-12-27，用户指定顺序）。M4 UI/UX。
 - 实现：`useNodePingDisplay` 的 preferredOrder 改为 Home/山东电信/教育网/山东联通v6/山东联通/山东电信v6/山东电信 IPv6/教育网v6（两行三列：第一行 Home/电信/教育网，第二行 联通v6/电信v6/教育网v6；别名紧跟本名），未知任务保持后端顺序垫后。字号、四套配色未动。
 - 验证：lint+build 过；GitHub release v1.0.15（datum-build-00b0671.zip）；DE-BeroHost /opt/komari/data/theme/datum/ 已覆盖部署（旧版备份 datum.bak-1.0.14-20261227），清单 1.0.15、本机 2211 与公网 tz.ccxv.de 均 200，公网 datum-services chunk 含新顺序数组；RPC 实测 CN-Home 六任务数值齐全。本地 Chromium 经代理连 tz.ccxv.de 隧道失败，未截图。
