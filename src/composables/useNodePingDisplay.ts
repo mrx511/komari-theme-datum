@@ -167,8 +167,9 @@ export function useNodePingDisplay(
       ...configured.map(task => ({ ...measured.get(task.id), taskId: task.id, name: task.name?.trim() || measured.get(task.id)?.name || `Task ${task.id}` })),
       ...pingStats.taskLatencies.value.filter(task => !configured.some(configuredTask => configuredTask.id === task.taskId)),
     ]
-    // 首页卡片一排多列：常用线路按固定顺序在前（v4 与对应 v6 相邻），其余保持后端顺序。
-    const preferredOrder = ['Home', '山东电信', '山东电信v6', '山东电信 IPv6', '山东联通v6', '山东联通', '教育网', '教育网v6']
+    // 首页卡片一排多列：常用线路按固定顺序在前（第一行 Home/电信/教育网，
+    // 第二行 联通v6/电信v6/教育网v6；别名紧跟本名），其余保持后端顺序垫后。
+    const preferredOrder = ['Home', '山东电信', '教育网', '山东联通v6', '山东联通', '山东电信v6', '山东电信 IPv6', '教育网v6']
     const rank = (name: string) => {
       const index = preferredOrder.indexOf(name.trim())
       return index === -1 ? preferredOrder.length : index
