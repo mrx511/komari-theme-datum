@@ -498,11 +498,15 @@ function hasRegion(region: string | null | undefined): boolean {
             >
               <span class="w-full truncate text-[11px] font-semibold leading-none">{{ task.shortName }}</span>
               <span class="w-full truncate text-[12px] tabular-nums font-semibold leading-none" :class="task.status === 'loss' || task.status === 'offline' ? 'text-destructive' : task.status === 'no-data' ? 'text-muted-foreground' : 'text-success'">{{ task.display }}</span>
-              <span data-node-ping-metric="latency" class="grid h-2 min-w-0 w-full gap-[1px]" :style="{ gridTemplateColumns: `repeat(${task.latencyBars.length}, minmax(0, 1fr))` }">
-                <span v-for="bar in task.latencyBars" :key="bar.key" class="h-full min-w-0 rounded-[1px]" :class="bar.className" :title="bar.tooltip" />
-              </span>
-              <span data-node-ping-metric="loss" class="grid h-2 min-w-0 w-full gap-[1px]" :style="{ gridTemplateColumns: `repeat(${task.lossBars.length}, minmax(0, 1fr))` }">
-                <span v-for="bar in task.lossBars" :key="bar.key" class="h-full min-w-0 rounded-[1px]" :class="bar.className" :title="bar.tooltip" />
+              <!-- 单柱状图：基线上柱高=延迟，基线下红小柱=丢包 -->
+              <span data-node-ping-metric="chart" class="relative block h-[22px] min-w-0 w-full">
+                <span class="absolute inset-x-0 bottom-[5px] border-b border-muted-foreground/25" aria-hidden="true" />
+                <span class="absolute inset-0 grid gap-[1px]" :style="{ gridTemplateColumns: `repeat(${task.chartBars.length}, minmax(0, 1fr))` }">
+                  <span v-for="bar in task.chartBars" :key="bar.key" class="relative min-w-0" :title="bar.tooltip">
+                    <span class="absolute inset-x-0 bottom-[6px] rounded-t-[1px]" :class="bar.className" :style="{ height: `${(bar.heightPct / 100) * 16}px` }" />
+                    <span v-if="bar.lossHeightPct > 0" class="absolute inset-x-0 top-[18px] rounded-b-[1px] bg-destructive/80" :style="{ height: `${(bar.lossHeightPct / 100) * 4}px` }" />
+                  </span>
+                </span>
               </span>
               <span class="w-full truncate text-[11px] tabular-nums font-medium leading-none" :class="task.lossDisplay === '—' ? 'text-muted-foreground' : 'text-warning'">{{ task.lossDisplay }}</span>
             </button>

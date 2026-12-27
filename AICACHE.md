@@ -113,3 +113,7 @@
 ## 2026-12-27 · Datum v1.0.17 首页卡片延迟两行三列
 
 - 用户反馈 v1.0.16 的 40px 高柱不好看，要求和之前那样、只是 v6 加在第二行。`NodeCard` 延迟区改 grid-cols-3 两行：第一行 Home/电信/教育网，第二行 联通v6/电信v6/教育网v6；延迟/丢包历史条恢复 v1.0.13 的 h-2（8px）等高样式，`useNodePingDisplay` 撤掉 heightPct 柱高比例逻辑。
+
+## 2026-12-27 · Datum v1.0.20 首页卡片延迟单柱状图
+
+- 用户要求 Komari 柱状图改成和 DStatus 那种在一个上面。每列两排等高色格合并为单个 22px 柱状图：近 1 小时 20 桶，柱高按延迟占本任务峰值比例（量程下限 60ms），丢包在基线下红色小柱（10% 满格），全丢包柱变红。`useNodePingDisplay` 新增 `buildTaskChartBars`/`chartBars`，`NodeCard` 单图渲染；两行三列、无 v6 只一行、数值丢包率不变。

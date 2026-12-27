@@ -16,6 +16,15 @@ export interface NodePingBar {
   tooltip: string
 }
 
+// 首页卡片单柱状图：一根柱同时表达延迟（基线上柱高）与丢包（基线下小柱）。
+export interface NodePingChartBar {
+  key: string
+  heightPct: number
+  className: string
+  lossHeightPct: number
+  tooltip: string
+}
+
 interface UseNodePingDisplayOptions {
   enabled?: MaybeRefOrGetter<boolean>
   online?: MaybeRefOrGetter<boolean>
@@ -123,6 +132,57 @@ function buildTaskBars(history: NodePingTaskLatency['history'], metric: NodePing
   })
 }
 
+// 单图柱状图：近 1 小时 20 桶，柱高按延迟占本任务峰值比例（量程下限 60ms，
+// 低延迟线路不虚高），丢包在基线下按 10% 满格画小柱；全丢包柱变红矮柱。
+function buildTaskChartBars(history: NodePingTaskLatency['history'], now: number, offlineSince: number | null): NodePingChartBar[] {
+  const windowStart = now - TASK_PING_WINDOW_MS
+  const bucketDuration = TASK_PING_WINDOW_MS / TASK_PING_BAR_COUNT
+  const buckets: NodePingTaskLatency['history'][] = []
+  for (let index = 0; index < TASK_PING_BAR_COUNT; index++)
+    buckets.push([])
+
+  for (const point of history) {
+    const timestamp = new Date(point.time).getTime()
+    if (!Number.isFinite(timestamp) || timestamp < windowStart || timestamp > now)
+      continue
+    const index = Math.min(TASK_PING_BAR_COUNT - 1, Math.floor((timestamp - windowStart) / bucketDuration))
+    buckets[index]?.push(point)
+  }
+
+  const stats = buckets.map((points) => {
+    const latencies = points.flatMap(point => typeof point.latency === 'number' && point.latency > 0 ? [point.latency] : [])
+    const losses = points.flatMap(point => point.loss === null ? [] : [point.loss])
+    return {
+      points,
+      latency: latencies.length ? latencies.reduce((sum, current) => sum + current, 0) / latencies.length : null,
+      loss: losses.length ? losses.reduce((sum, current) => sum + current, 0) / losses.length : null,
+    }
+  })
+  const scale = Math.max(60, ...stats.flatMap(item => item.latency === null ? [] : [item.latency]))
+
+  return stats.map((item, index) => {
+    const bucketStart = windowStart + index * bucketDuration
+    const bucketEnd = bucketStart + bucketDuration
+    const interval = `${formatDateTime(new Date(bucketStart), 'HH:mm')}–${formatDateTime(new Date(bucketEnd), 'HH:mm')}`
+    const latest = item.points.at(-1)
+    const offlineGap = !item.points.length && offlineSince !== null && bucketEnd > offlineSince
+    const fullLoss = item.points.length > 0 && item.latency === null
+      && item.points.every(point => point.loss !== null && point.loss >= 100 - 1e-6)
+
+    return {
+      key: `task-chart-${index}`,
+      heightPct: item.latency === null ? fullLoss || offlineGap ? 18 : 6 : Math.max(10, Math.min(100, (item.latency / scale) * 100)),
+      className: !item.points.length
+        ? offlineGap ? 'bg-destructive/55' : 'bg-muted-foreground/15'
+        : fullLoss ? getLossToneClass(100) : item.latency === null ? 'bg-muted-foreground/20' : getLatencyToneClass(item.latency),
+      lossHeightPct: item.loss === null || item.loss <= 0 ? 0 : Math.max(25, Math.min(100, (item.loss / 10) * 100)),
+      tooltip: !latest
+        ? `${interval}\n${offlineGap ? '节点离线，未收到探测记录' : '无采样数据'}`
+        : `${interval}\n采样 ${formatDateTime(latest.time, 'HH:mm:ss')}\n${fullLoss ? '全部丢包，未取得有效延迟' : item.latency === null ? '无采样数据' : `${Math.round(item.latency)} ms`}${item.loss !== null && item.loss > 0 ? `\n丢包 ${item.loss.toFixed(1)}%` : ''}`,
+    }
+  })
+}
+
 export function useNodePingDisplay(
   uuid: MaybeRefOrGetter<string>,
   options: UseNodePingDisplayOptions = {},
@@ -207,8 +267,7 @@ export function useNodePingDisplay(
       status: offline ? 'offline' : task.status ?? 'no-data',
       display: offline ? '离线' : task.status === 'loss' ? '丢包' : task.latency === null || task.latency === undefined ? '无数据' : `${Math.round(task.latency)} ms`,
       lossDisplay: offline ? '—' : task.loss === null || task.loss === undefined ? '—' : `${task.loss.toFixed(1)}%`,
-      latencyBars: buildTaskBars(task.history ?? [], 'latency', now, offlineSince),
-      lossBars: buildTaskBars(task.history ?? [], 'loss', now, offlineSince),
+      chartBars: buildTaskChartBars(task.history ?? [], now, offlineSince),
     }))
   })
 
