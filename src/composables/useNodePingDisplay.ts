@@ -26,6 +26,9 @@ interface UseNodePingDisplayOptions {
   emptyPanelTooltipText?: Partial<Record<NodePingMetric, string>>
 }
 
+const SHORT_NAME_PREFIX = /^山东/
+const SHORT_NAME_EDU = /教育网/
+const SHORT_NAME_IPV6 = /\s*IPv6/i
 const EMPTY_PING_BAR_COUNT = 20
 const TASK_PING_BAR_COUNT = 20
 const TASK_PING_WINDOW_MS = 60 * 60_000
@@ -164,10 +167,19 @@ export function useNodePingDisplay(
       ...configured.map(task => ({ ...measured.get(task.id), taskId: task.id, name: task.name?.trim() || measured.get(task.id)?.name || `Task ${task.id}` })),
       ...pingStats.taskLatencies.value.filter(task => !configured.some(configuredTask => configuredTask.id === task.taskId)),
     ]
+    // 首页卡片一排多列：常用线路按固定顺序在前（v4 与对应 v6 相邻），其余保持后端顺序。
+    const preferredOrder = ['Home', '山东电信', '山东电信v6', '山东电信 IPv6', '山东联通v6', '山东联通', '教育网', '教育网v6']
+    const rank = (name: string) => {
+      const index = preferredOrder.indexOf(name.trim())
+      return index === -1 ? preferredOrder.length : index
+    }
+    ordered.sort((left, right) => rank(left.name) - rank(right.name))
 
     return ordered.map(task => ({
       taskId: task.taskId,
       name: task.name,
+      // 窄列短名：去掉地区前缀与「网」字，全名保留在 title/aria-label。
+      shortName: task.name.replace(SHORT_NAME_PREFIX, '').replace(SHORT_NAME_EDU, '教育').replace(SHORT_NAME_IPV6, 'v6'),
       status: offline ? 'offline' : task.status ?? 'no-data',
       display: offline ? '离线' : task.status === 'loss' ? '丢包' : task.latency === null || task.latency === undefined ? '无数据' : `${Math.round(task.latency)} ms`,
       lossDisplay: offline ? '—' : task.loss === null || task.loss === undefined ? '—' : `${task.loss.toFixed(1)}%`,
