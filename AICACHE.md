@@ -96,3 +96,8 @@
 - 预览图只存一份：v1.0.11 真实界面截图以 base64 PNG（2000x1387）内嵌在 `docs/preview.svg`，`vite.config.ts` 打包时解出来以 `preview.png` 和 `preview-datum.png` 打进 zip，解不出来构建直接失败；仓库不再提交二进制预览 PNG，旧截图与过期图纸快照一并删了。Release 工作流的 glob 已经是 `datum-build*.zip`，兼容 zip 副本逻辑随之删除。包体积因两份 PNG 涨到约 5.5 MB，README 已同步。
 - 本文件截断到只留 Datum 之后（文件头、使用规则、v1.0.1–v1.0.3 任务条目与 v1.0.4 起的版本记录）。
 - 验证：`bun install --frozen-lockfile`、`bun run build`（type-check+vite+zip）、`bun run lint` 全过，zip 顶层 `komari-theme.json`/`preview.png`/`preview-datum.png`/`dist/`，两张预览解出来都是 2000x1387 且与源截图哈希一致。Playwright 非截图断言 24/26 过，另加临时用例确认 `.dw-root` 令牌与图框样式还在、页面上没有旧类名；失败的两条是早就过期的用例（手机概览卡 v1.0.8 起隐藏四张卡、离线行 v1.0.6 起分隔点改 CSS 圆点），和这次改名无关，还没修。截图用例没跑：`drawing-home*` 没有基线，需在装了 Chromium 的机器上 `bun run test:visual:update` 生成并人工看过再提交。LICENSE 未动，默认 compact。
+
+## 2026-12-27 · Datum v1.0.16 首页卡片延迟柱状图恢复可见
+
+- 用户反馈首页延迟柱状图没了：v1.0.14 六列时每列历史条压成 8px/6px 细色带，手机端每格约 2px。`NodePingBar` 新增 `heightPct`：延迟柱高按本任务近 1 小时峰值比例（基准至少 60ms），丢包按 10% 满格，无采样矮基线，全丢包/离线满格。`NodeCard` 延迟容器 h-10 带基线、丢包 h-3，柱子 items-end 按比例长高。
+- 保留六列与顺序 Home/山东电信/教育网/山东联通v6/山东电信v6/教育网v6，字号配色不变。lint+build 过。

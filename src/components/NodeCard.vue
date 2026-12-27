@@ -498,11 +498,11 @@ function hasRegion(region: string | null | undefined): boolean {
             >
               <span class="w-full truncate text-[11px] font-semibold leading-none">{{ task.shortName }}</span>
               <span class="w-full truncate text-[12px] tabular-nums font-semibold leading-none" :class="task.status === 'loss' || task.status === 'offline' ? 'text-destructive' : task.status === 'no-data' ? 'text-muted-foreground' : 'text-success'">{{ task.display }}</span>
-              <span data-node-ping-metric="latency" class="grid h-2 min-w-0 w-full gap-[1px]" :style="{ gridTemplateColumns: `repeat(${task.latencyBars.length}, minmax(0, 1fr))` }">
-                <span v-for="bar in task.latencyBars" :key="bar.key" class="h-full min-w-0 rounded-[1px]" :class="bar.className" :title="bar.tooltip" />
+              <span data-node-ping-metric="latency" class="grid h-10 min-w-0 w-full items-end gap-[1px] border-b border-slate-500/15" :style="{ gridTemplateColumns: `repeat(${task.latencyBars.length}, minmax(0, 1fr))` }">
+                <span v-for="bar in task.latencyBars" :key="bar.key" class="min-w-0 rounded-t-[1px]" :class="bar.className" :style="{ height: `${bar.heightPct}%` }" :title="bar.tooltip" />
               </span>
-              <span data-node-ping-metric="loss" class="grid h-1.5 min-w-0 w-full gap-[1px]" :style="{ gridTemplateColumns: `repeat(${task.lossBars.length}, minmax(0, 1fr))` }">
-                <span v-for="bar in task.lossBars" :key="bar.key" class="h-full min-w-0 rounded-[1px]" :class="bar.className" :title="bar.tooltip" />
+              <span data-node-ping-metric="loss" class="grid h-3 min-w-0 w-full items-end gap-[1px]" :style="{ gridTemplateColumns: `repeat(${task.lossBars.length}, minmax(0, 1fr))` }">
+                <span v-for="bar in task.lossBars" :key="bar.key" class="min-w-0 rounded-t-[1px]" :class="bar.className" :style="{ height: `${bar.heightPct}%` }" :title="bar.tooltip" />
               </span>
               <span class="w-full truncate text-[11px] tabular-nums font-medium leading-none" :class="task.lossDisplay === '—' ? 'text-muted-foreground' : 'text-warning'">{{ task.lossDisplay }}</span>
             </button>
