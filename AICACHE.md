@@ -13,8 +13,9 @@
 
 ## 当前任务
 
-- 状态：in-progress，v1.0.29 首页卡片丢包率百分号小间距（2026-12-27，用户反馈紧贴不太行、还是得有点间距）。M4 UI/UX。
+- 状态：done，v1.0.29 首页卡片丢包率百分号小间距（2026-12-27，用户反馈紧贴不太行、还是得有点间距）。M4 UI/UX。
 - 实现：NodeCard 丢包率百分号去掉 -ml-[0.1em] 负边距紧贴，改为发丝空格 U+200A（&#8202;，约 1–2px）小间距，与 DStatus v1.0.15 一致；字号/字重/颜色/其余不变。
+- 验证：lint+build 过，NodeCard chunk 含发丝空格+% 且无 -ml-[0.1em]，zip 清单 1.0.29；GitHub main 29f167a + release v1.0.29（datum-build-29f167a.zip）；DE-BeroHost 部署该 release zip（旧 1.0.28 备份 /opt/komari/backups/theme/datum.bak-1.0.28-20261227），线上 tz.ccxv.de 200、/themes/datum/komari-theme.json 清单 1.0.29。
 
 - 状态：done，v1.0.28 首页卡片丢包率字重修复（2026-12-27）。M4 UI/UX。
 - 根因：NodeCard 延迟值 font-semibold（600），同行丢包率 font-medium（500），细一档。修复：丢包率改 font-semibold（600）；百分号拆出负边距 -0.1em 与数字紧贴（字符串本无空格，收字形侧边距）；字号/颜色/其余不变。本地 main 与 origin 内容一致仅哈希重写，已对齐 origin/main 后改动。
