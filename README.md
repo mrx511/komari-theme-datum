@@ -251,6 +251,15 @@ bun run test:visual
 ## 📝 版本记录
 
 <details open>
+<summary><strong>v1.0.29 · 首页卡片丢包率百分号小间距</strong></summary>
+
+- 首页节点卡片延迟区丢包率百分号与数字之间改为发丝空格（U+200A，约 1–2px 小间距），如 0.0 %、12.5 %，不再紧贴、也不再是普通空格的大间隔，与 DStatus 一致
+- 丢包率字号 12px、字重 font-semibold（600）、颜色（0.0% 灰色、>0 琥珀色）、延迟值 13px 不变
+- 三列排布、22px 单柱图、延迟量程 sqrt(延迟ms / 600)、丢包小柱 /10 量程、柱色分档、近 24 小时逐小时窗口、首页只显示 v4 三列与四套配色不变
+
+</details>
+
+<details>
 <summary><strong>v1.0.28 · 首页卡片丢包率字重与延迟值一致</strong></summary>
 
 - 首页节点卡片延迟区丢包率（如 0.0%）字重从 font-medium（500）改为 font-semibold（600），与同行延迟值（如 268 ms）的字重一致，不再细一档
