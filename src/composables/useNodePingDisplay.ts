@@ -132,8 +132,10 @@ function buildTaskBars(history: NodePingTaskLatency['history'], metric: NodePing
   })
 }
 
-// 单图柱状图：近 1 小时 20 桶，柱高按延迟占本任务峰值比例（量程下限 60ms，
-// 低延迟线路不虚高），丢包在基线下按 10% 满格画小柱；全丢包柱变红矮柱。
+// 单图柱状图：近 1 小时 20 桶，柱高用统一量程 sqrt(延迟ms / 300)（300ms 满格、
+// 封顶 100%，平方根让国内 10–60ms 也有可辨高度差），所有线路同一把尺可横向比较；
+// 最小可见高度保留 10% 下限（约 3ms 以下同高）。丢包在基线下按 10% 满格画小柱；
+// 全丢包柱变红矮柱。
 function buildTaskChartBars(history: NodePingTaskLatency['history'], now: number, offlineSince: number | null): NodePingChartBar[] {
   const windowStart = now - TASK_PING_WINDOW_MS
   const bucketDuration = TASK_PING_WINDOW_MS / TASK_PING_BAR_COUNT
@@ -158,8 +160,6 @@ function buildTaskChartBars(history: NodePingTaskLatency['history'], now: number
       loss: losses.length ? losses.reduce((sum, current) => sum + current, 0) / losses.length : null,
     }
   })
-  const scale = Math.max(60, ...stats.flatMap(item => item.latency === null ? [] : [item.latency]))
-
   return stats.map((item, index) => {
     const bucketStart = windowStart + index * bucketDuration
     const bucketEnd = bucketStart + bucketDuration
@@ -171,7 +171,7 @@ function buildTaskChartBars(history: NodePingTaskLatency['history'], now: number
 
     return {
       key: `task-chart-${index}`,
-      heightPct: item.latency === null ? fullLoss || offlineGap ? 18 : 6 : Math.max(10, Math.min(100, (item.latency / scale) * 100)),
+      heightPct: item.latency === null ? fullLoss || offlineGap ? 18 : 6 : Math.max(10, Math.min(100, Math.sqrt(item.latency / 300) * 100)),
       className: !item.points.length
         ? offlineGap ? 'bg-destructive/55' : 'bg-muted-foreground/15'
         : fullLoss ? getLossToneClass(100) : item.latency === null ? 'bg-muted-foreground/20' : getLatencyToneClass(item.latency),
