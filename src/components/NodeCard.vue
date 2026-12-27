@@ -65,7 +65,8 @@ const NODE_METRIC_ICONS = {
 const isMiniNodeCard = computed(() => appStore.nodeCardSize === 'mini')
 const nodeCardXSize = computed(() => appStore.nodeCardSize === 'large' ? 'large' : 'medium')
 const nodeCardContentClass = computed(() => appStore.nodeCardSize === 'large' ? 'gap-4' : isMiniNodeCard.value ? 'gap-2' : 'gap-3')
-const nodeCardContentPaddingClass = computed(() => isMiniNodeCard.value ? 'pb-2' : '')
+// 内容区撑满卡片高度，配合网格拉伸让同行卡片等高、底部齐平无留白。
+const nodeCardContentPaddingClass = computed(() => isMiniNodeCard.value ? 'flex flex-1 flex-col pb-2' : 'flex flex-1 flex-col')
 const nodeCardMetricGridClass = 'grid-cols-3'
 const nodeCardMetricBoxClass = computed(() => isMiniNodeCard.value
   ? 'px-1 py-1'
@@ -229,7 +230,7 @@ function hasRegion(region: string | null | undefined): boolean {
     hoverable
     :size="nodeCardXSize"
     :content-class="nodeCardContentPaddingClass"
-    class="node-card w-full cursor-pointer border-none shadow-[0_0_0_3px] shadow-transparent transition-all duration-200 rounded-xl"
+    class="node-card h-full w-full cursor-pointer border-none shadow-[0_0_0_3px] shadow-transparent transition-all duration-200 rounded-xl"
     :class="[!props.node.online && '!shadow-destructive/30']"
     role="button"
     tabindex="0"
@@ -291,7 +292,7 @@ function hasRegion(region: string | null | undefined): boolean {
     </template>
 
     <template #default>
-      <div class="flex flex-col relative" :class="nodeCardContentClass">
+      <div class="flex flex-1 flex-col relative" :class="nodeCardContentClass">
         <!-- 在线天数固定展示，价格独立展示，避免不同主机卡片高度不一致 -->
         <div class="relative z-20 flex items-center gap-1.5 -mt-1 h-[22px] overflow-hidden">
           <span class="shrink-0 text-[12px] px-2 py-0.5 rounded-sm border border-border bg-[var(--selected-bg)] text-muted-foreground leading-tight">
@@ -480,8 +481,8 @@ function hasRegion(region: string | null | undefined): boolean {
           </div>
         </div>
 
-        <!-- 全部 Ping 任务两行三列：第一行 v4（Home/电信/教育网），第二行 v6（联通v6/电信v6/教育网v6） -->
-        <div v-if="taskLatencyItems.length" class="flex flex-col gap-1.5 rounded-lg bg-slate-500/5 p-2">
+        <!-- 首页只显示 v4 三列（Home/电信/教育网）；v6 只在详情/网络质量里显示。mt-auto 贴卡片底部，同行等高齐平 -->
+        <div v-if="taskLatencyItems.length" class="mt-auto flex flex-col gap-1.5 rounded-lg bg-slate-500/5 p-2">
           <span v-if="!props.node.online" class="text-[11px] font-medium text-destructive" :title="lastReportLabel">
             离线<span aria-hidden="true" class="datum-sep" />{{ lastReportLabel }}
           </span>

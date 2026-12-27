@@ -39,7 +39,6 @@ const SHORT_NAME_PREFIX = /^山东/
 const SHORT_NAME_EDU = /教育网/
 const SHORT_NAME_IPV6 = /\s*IPv6/i
 const V6_TASK_NAME = /v6|ipv6/i
-const EDU_TASK_NAME = /教育/
 const EMPTY_PING_BAR_COUNT = 20
 const TASK_PING_BAR_COUNT = 20
 const TASK_PING_WINDOW_MS = 60 * 60_000
@@ -233,31 +232,18 @@ export function useNodePingDisplay(
       ...configured.map(task => ({ ...measured.get(task.id), taskId: task.id, name: task.name?.trim() || measured.get(task.id)?.name || `Task ${task.id}` })),
       ...pingStats.taskLatencies.value.filter(task => !configured.some(configuredTask => configuredTask.id === task.taskId)),
     ]
-    // 首页卡片两行三列：常用线路按固定顺序在前（第一行 Home/电信/教育网，
-    // 第二行 联通v6/电信v6/教育网v6；别名紧跟本名），其余保持后端顺序垫后。
-    const preferredOrder = ['Home', '山东电信', '教育网', '山东联通v6', '山东联通', '山东电信v6', '山东电信 IPv6', '教育网v6']
+    // 首页只显示 v4 三列（Home/电信/教育网）：v6 目标（联通v6/电信v6/教育网v6）
+    // 从首页移除，只在节点详情/网络质量里显示——那里走 PingChart/LoadChart
+    // 独立取数，不经这里，ping 任务与详情数据都不动。常用线路按固定顺序在前，
+    // 其余 v4 目标保持后端顺序垫后，最多三列保证每卡一行三列、等高齐平。
+    const preferredOrder = ['Home', '山东电信', '教育网']
     const rank = (name: string) => {
       const index = preferredOrder.indexOf(name.trim())
       return index === -1 ? preferredOrder.length : index
     }
     ordered.sort((left, right) => rank(left.name) - rank(right.name))
 
-    // 自身不带 v6 的节点不显示 v6 那一行。公开接口不下发节点 IP，
-    // 以纯 v6 目标（电信v6/联通v6，AAAA-only）近 1 小时是否有有效采样为信号；
-    // 教育网v6 是双栈域名、无 v6 时会回落 IPv4，不能作判断依据。
-    const isV6Task = (name: string) => V6_TASK_NAME.test(name)
-    const strictV6Tasks = ordered.filter(task => isV6Task(task.name) && !EDU_TASK_NAME.test(task.name))
-    // 有效采样必须是 >0 的真实延迟：全丢包时后端延迟序列下发 0，
-    // 不能把 0ms 当有效（v1.0.18 误判根因）。样本太少（刚加目标）先不隐藏。
-    const hasV6 = strictV6Tasks.some(task =>
-      (typeof task.latency === 'number' && task.latency > 0)
-      || (task.history ?? []).some(point => typeof point.latency === 'number' && point.latency > 0),
-    )
-    const strictV6Samples = strictV6Tasks.reduce((sum, task) =>
-      sum + (task.history ?? []).filter(point => point.latency !== null || point.loss !== null).length, 0)
-    const visible = strictV6Tasks.length && !hasV6 && strictV6Samples >= 5
-      ? ordered.filter(task => !isV6Task(task.name))
-      : ordered
+    const visible = ordered.filter(task => !V6_TASK_NAME.test(task.name)).slice(0, 3)
 
     return visible.map(task => ({
       taskId: task.taskId,

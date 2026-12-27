@@ -564,7 +564,7 @@ const nodeCardGridClass = computed(() => {
               <div
                 v-for="(node, index) in nodeList"
                 :key="`${getNodeItemTransitionKey(node)}:${deferNodeCards ? 'deferred' : 'full'}`"
-                class="min-w-0"
+                class="h-full min-w-0"
                 :style="getNodeItemTransitionStyle(index)"
               >
                 <DeferredRender
