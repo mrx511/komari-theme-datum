@@ -500,7 +500,7 @@ function hasRegion(region: string | null | undefined): boolean {
               <span class="w-full truncate text-[12px] font-semibold leading-none">{{ task.shortName }}</span>
               <span class="w-full truncate text-[13px] tabular-nums font-semibold leading-none" :class="task.status === 'loss' || task.status === 'offline' ? 'text-destructive' : task.status === 'no-data' ? 'text-muted-foreground' : 'text-success'">{{ task.display }}</span>
               <!-- 单柱状图：基线上柱高=延迟，基线下红小柱=丢包 -->
-              <span data-node-ping-metric="chart" class="relative block h-[22px] min-h-[22px] shrink-0 min-w-0 w-full">
+              <span data-node-ping-metric="chart" class="relative -mt-0.5 block h-[22px] min-h-[22px] shrink-0 min-w-0 w-full">
                 <span class="absolute inset-x-0 bottom-[5px] border-b border-muted-foreground/25" aria-hidden="true" />
                 <span class="absolute inset-0 grid gap-[1px]" :style="{ gridTemplateColumns: `repeat(${task.chartBars.length}, minmax(0, 1fr))` }">
                   <span v-for="bar in task.chartBars" :key="bar.key" class="relative min-w-0" :title="bar.tooltip">
